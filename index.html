@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Campus UNRC: Laboratorio Vivo</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+:root{--verde:#3a7d44;--verde-m:#4e9a57;--verde-c:#6ab870;--verde-s:#e8f4ea;--verde-xs:#f3faf4;--gris:#2c2c2c;--gris-m:#5a5a5a;--gris-s:#f5f5f3;--borde:#d0e4d3;}
+*{margin:0;padding:0;box-sizing:border-box;}html,body{height:100%;overflow:hidden;}
+body{font-family:'DM Sans',sans-serif;background:#eef3ee;color:var(--gris);}
+.header{background:var(--verde);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;z-index:1001;box-shadow:0 2px 10px rgba(0,0,0,.2);}
+.header-logo{font-family:'Fraunces',serif;font-size:17px;font-weight:400;color:#fff;}
+.header-logo em{font-style:italic;color:#a8e6b0;}
+.header-badge{font-size:11px;background:rgba(255,255,255,.15);color:rgba(255,255,255,.85);padding:3px 11px;border-radius:20px;border:1px solid rgba(255,255,255,.2);}
+.layout{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 52px);}
+.sidebar{background:#fff;border-right:1px solid var(--borde);display:flex;flex-direction:column;overflow:hidden;z-index:500;}
+.sidebar-top{padding:14px 14px 10px;border-bottom:1px solid var(--borde);flex-shrink:0;}
+.sidebar-title{font-family:'Fraunces',serif;font-size:14px;color:var(--verde);margin-bottom:10px;}
+.search-box{position:relative;margin-bottom:10px;}
+.search-box input{width:100%;padding:7px 10px 7px 28px;border:1px solid var(--borde);border-radius:7px;font-size:12.5px;font-family:'DM Sans',sans-serif;background:var(--gris-s);outline:none;transition:border-color .2s;}
+.search-box input:focus{border-color:var(--verde-c);background:#fff;}
+.search-icon{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--gris-m);}
+.fl{font-size:10px;font-weight:500;letter-spacing:.13em;text-transform:uppercase;color:var(--gris-m);margin-bottom:6px;}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;}
+.chip{font-size:11px;padding:3px 9px;border-radius:20px;border:1px solid var(--borde);background:var(--gris-s);color:var(--gris-m);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;white-space:nowrap;}
+.chip:hover{background:var(--verde-s);border-color:var(--verde-c);color:var(--verde);}
+.chip.on{color:#fff;border-color:transparent;}
+.chips-est{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px;}
+.ce{font-size:11px;padding:3px 9px;border-radius:6px;border:1px solid var(--borde);background:var(--gris-s);color:var(--gris-m);cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif;}
+.ce.on,.ce:hover{background:var(--verde);color:#fff;border-color:var(--verde);}
+.scope-row{display:flex;gap:4px;}
+.scope-btn{flex:1;font-size:10.5px;padding:5px 4px;border-radius:7px;border:1px solid var(--borde);background:var(--gris-s);color:var(--gris-m);cursor:pointer;text-align:center;transition:all .15s;font-family:'DM Sans',sans-serif;line-height:1.3;}
+.scope-btn.on{background:var(--verde);color:#fff;border-color:var(--verde);}
+.scope-btn:hover:not(.on){background:var(--verde-s);border-color:var(--verde-c);color:var(--verde);}
+.proy-container{flex:1;overflow-y:auto;padding:8px 10px;scrollbar-width:thin;scrollbar-color:var(--borde) transparent;}
+.proy-count{font-size:11px;color:var(--gris-m);padding:2px 4px 6px;font-style:italic;}
+.proy-item{padding:9px 10px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:all .14s;margin-bottom:4px;background:var(--gris-s);}
+.proy-item:hover{background:var(--verde-s);border-color:var(--verde-c);}
+.proy-item.on{background:var(--verde-s);border-color:var(--verde);}
+.pi-top{display:flex;align-items:flex-start;gap:7px;margin-bottom:4px;}
+.pi-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px;}
+.pi-nombre{font-size:12px;font-weight:500;color:var(--gris);line-height:1.3;flex:1;}
+.pi-meta{display:flex;gap:5px;align-items:center;flex-wrap:wrap;padding-left:15px;}
+.pi-fac{font-size:10px;color:var(--gris-m);font-style:italic;}
+.pi-est{font-size:10px;padding:1px 6px;border-radius:4px;font-weight:500;}
+.pi-scope{font-size:9px;padding:1px 5px;border-radius:4px;background:#f0f0f0;color:#888;}
+.e-marcha{background:#e8f4ea;color:#2d7a44;}.e-fin{background:#e8f0f7;color:#1a4a8b;}.e-ini{background:#fff3cd;color:#856404;}.e-cont{background:#f0e8f5;color:#6a3a8b;}
+.main{display:flex;flex-direction:column;overflow:hidden;}
+.stats-bar{background:#fff;border-bottom:1px solid var(--borde);padding:8px 20px;display:flex;gap:24px;align-items:center;flex-shrink:0;}
+.stat{display:flex;flex-direction:column;gap:1px;}
+.stat-n{font-family:'Fraunces',serif;font-size:22px;font-weight:400;color:var(--verde);line-height:1;}
+.stat-l{font-size:9.5px;color:var(--gris-m);letter-spacing:.06em;text-transform:uppercase;}
+.stat-sep{width:1px;height:32px;background:var(--borde);}
+.tabs{display:flex;gap:2px;padding:6px 20px 0;background:#fff;border-bottom:1px solid var(--borde);flex-shrink:0;}
+.tab{font-size:12px;padding:5px 14px 7px;cursor:pointer;border-bottom:2px solid transparent;color:var(--gris-m);transition:all .15s;font-family:'DM Sans',sans-serif;border-radius:4px 4px 0 0;}
+.tab:hover{color:var(--verde);background:var(--verde-s);}
+.tab.on{color:var(--verde);border-bottom-color:var(--verde);font-weight:500;}
+.panel{flex:1;overflow:hidden;display:none;}.panel.vis{display:block;}
+#panel-mapa{position:relative;}
+#map{width:100%;height:100%;}
+.leaflet-popup-content-wrapper{border-radius:10px!important;box-shadow:0 8px 28px rgba(0,0,0,.15)!important;padding:0!important;overflow:hidden;}
+.leaflet-popup-content{margin:0!important;width:230px!important;}
+.popup-inner{padding:13px 15px;}
+.popup-cat{font-size:10px;font-weight:500;letter-spacing:.11em;text-transform:uppercase;margin-bottom:4px;}
+.popup-nombre{font-size:12.5px;font-weight:500;color:var(--gris);line-height:1.35;margin-bottom:5px;}
+.popup-resp{font-size:11px;color:var(--gris-m);margin-bottom:2px;}
+.popup-fac{font-size:10.5px;color:var(--gris-m);font-style:italic;margin-bottom:7px;}
+.popup-footer{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.popup-est{font-size:10px;padding:2px 8px;border-radius:5px;font-weight:500;}
+.popup-scope{font-size:10px;padding:2px 8px;border-radius:5px;background:#f0f0f0;color:#666;}
+.leyenda{position:absolute;bottom:24px;right:10px;background:rgba(255,255,255,.96);border-radius:10px;padding:11px 13px;box-shadow:0 4px 14px rgba(0,0,0,.12);font-size:11px;border:1px solid var(--borde);z-index:400;}
+.ley-tit{font-size:9.5px;font-weight:500;letter-spacing:.12em;text-transform:uppercase;color:var(--gris-m);margin-bottom:7px;}
+.ley-item{display:flex;align-items:center;gap:6px;margin-bottom:4px;color:var(--gris);}
+.ley-dot{width:9px;height:9px;border-radius:50%;}
+#panel-ods{overflow-y:auto;padding:20px;scrollbar-width:thin;}
+.ods-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:14px;}
+.ods-card{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:15px;}
+.ods-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;}
+.ods-badge{width:36px;height:36px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0;}
+.ods-name{font-size:12.5px;font-weight:500;color:var(--gris);line-height:1.3;}
+.ods-mini{font-size:11px;color:var(--gris-m);padding:3px 7px;background:var(--gris-s);border-radius:5px;margin-bottom:3px;display:flex;gap:5px;align-items:flex-start;}
+.ods-cnt{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:10px;background:var(--verde-s);color:var(--verde);margin-top:7px;font-weight:500;}
+#panel-res{overflow-y:auto;padding:20px;scrollbar-width:thin;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px;}
+.res-card{background:#fff;border:1px solid var(--borde);border-radius:10px;padding:17px;}
+.res-tit{font-family:'Fraunces',serif;font-size:13px;color:var(--verde);margin-bottom:12px;padding-bottom:7px;border-bottom:1px solid var(--borde);}
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:7px;}
+.bar-lbl{font-size:11.5px;color:var(--gris);min-width:130px;}
+.bar-track{flex:1;height:6px;background:var(--gris-s);border-radius:3px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:3px;}
+.bar-cnt{font-size:11px;color:var(--gris-m);min-width:20px;text-align:right;font-weight:500;}
+.res-full{grid-column:1/-1;}
+.fac-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:7px;}
+.fac-item{background:var(--verde-xs);border:1px solid var(--borde);border-radius:7px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;}
+.fac-n{font-size:11.5px;color:var(--gris);}.fac-c{font-family:'Fraunces',serif;font-size:19px;color:var(--verde);}
+.ph{font-family:'Fraunces',serif;font-size:19px;color:var(--verde);margin-bottom:3px;}
+.ps{font-size:12.5px;color:var(--gris-m);}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--borde);border-radius:10px;}
+</style>
+</head>
+<body>
+<div class="header">
+  <div class="header-logo">Campus UNRC: <em>Laboratorio Vivo</em></div>
+  <div class="header-badge">Programa Crear Ambiente · 2026</div>
+</div>
+<div class="layout">
+  <div class="sidebar">
+    <div class="sidebar-top">
+      <div class="sidebar-title">Proyectos ambientales</div>
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="buscador" placeholder="Buscar nombre, responsable…">
+      </div>
+      <div class="fl">Categoría</div>
+      <div class="chips" id="chips-cat">
+        <div class="chip on" data-v="todos" style="background:var(--verde)">Todos</div>
+        <div class="chip" data-v="energia">⚡ Energía</div>
+        <div class="chip" data-v="residuos">♻️ Residuos</div>
+        <div class="chip" data-v="biodiversidad">🌿 Biodiversidad</div>
+        <div class="chip" data-v="agua">💧 Agua</div>
+        <div class="chip" data-v="educacion">📚 Educación</div>
+        <div class="chip" data-v="huella">🏭 Huella CO₂</div>
+        <div class="chip" data-v="infraestructura">🏗️ Infr. verde</div>
+        <div class="chip" data-v="movilidad">🚲 Movilidad</div>
+        <div class="chip" data-v="agroecologia">🌾 Agroecología</div>
+      </div>
+      <div class="fl">Estado</div>
+      <div class="chips-est" id="chips-est">
+        <div class="ce on" data-v="todos">Todos</div>
+        <div class="ce" data-v="en-marcha">En marcha</div>
+        <div class="ce" data-v="finalizado">Finalizado</div>
+        <div class="ce" data-v="por-iniciar">Por iniciar</div>
+      </div>
+      <div class="fl">Alcance</div>
+      <div class="scope-row" id="scope-row">
+        <div class="scope-btn on" data-v="todos">📍 Todos</div>
+        <div class="scope-btn" data-v="campus">🏛️ En campus</div>
+        <div class="scope-btn" data-v="externo">🌍 Más allá</div>
+      </div>
+    </div>
+    <div class="proy-container">
+      <div class="proy-count" id="proy-count"></div>
+      <div id="lista"></div>
+    </div>
+  </div>
+  <div class="main">
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-n">42</div><div class="stat-l">Proyectos</div></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><div class="stat-n">22</div><div class="stat-l">En campus</div></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><div class="stat-n">5</div><div class="stat-l">Facultades</div></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><div class="stat-n">9</div><div class="stat-l">Categorías</div></div>
+      <div class="stat-sep"></div>
+      <div class="stat"><div class="stat-n">12</div><div class="stat-l">ODS vinculados</div></div>
+    </div>
+    <div class="tabs">
+      <div class="tab on" data-p="mapa">🗺️ Mapa del campus</div>
+      <div class="tab" data-p="ods">🎯 Cobertura ODS</div>
+      <div class="tab" data-p="res">📊 Resumen</div>
+    </div>
+    <div class="panel vis" id="panel-mapa">
+      <div id="map"></div>
+      <div class="leyenda">
+        <div class="ley-tit">Categorías</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#e8a020"></div>Energía</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#5b8dd9"></div>Residuos</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#3a7d44"></div>Biodiversidad</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#26a8d4"></div>Agua</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#9b59b6"></div>Educación ambiental</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#555"></div>Huella CO₂</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#27ae60"></div>Infraestructura verde</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#e74c3c"></div>Movilidad</div>
+        <div class="ley-item"><div class="ley-dot" style="background:#a0522d"></div>Agroecología</div>
+      </div>
+    </div>
+    <div class="panel" id="panel-ods">
+      <div class="ph">Cobertura de ODS</div>
+      <div class="ps">Proyectos por Objetivo de Desarrollo Sostenible</div>
+      <div class="ods-grid" id="ods-grid"></div>
+    </div>
+    <div class="panel" id="panel-res">
+      <div class="ph">Resumen del relevamiento</div>
+      <div class="ps">UNRC · Programa Crear Ambiente · 2026</div>
+      <div class="res-grid" id="res-grid"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CAT={
+  energia:        {color:'#e8a020',label:'Energía',            icon:'⚡'},
+  residuos:       {color:'#5b8dd9',label:'Residuos',           icon:'♻️'},
+  biodiversidad:  {color:'#3a7d44',label:'Biodiversidad',      icon:'🌿'},
+  agua:           {color:'#26a8d4',label:'Agua',                icon:'💧'},
+  educacion:      {color:'#9b59b6',label:'Educación ambiental',icon:'📚'},
+  huella:         {color:'#555555',label:'Huella CO₂',          icon:'🏭'},
+  infraestructura:{color:'#27ae60',label:'Infraestructura verde',icon:'🏗️'},
+  movilidad:      {color:'#e74c3c',label:'Movilidad',          icon:'🚲'},
+  agroecologia:   {color:'#a0522d',label:'Agroecología',       icon:'🌾'},
+};
+const ODS={
+  1:{color:'#e5243b',nombre:'Fin de la pobreza'},2:{color:'#dda63a',nombre:'Hambre cero'},
+  3:{color:'#4c9f38',nombre:'Salud y bienestar'},4:{color:'#c5192d',nombre:'Educación de calidad'},
+  6:{color:'#26bde2',nombre:'Agua limpia'},7:{color:'#fcc30b',nombre:'Energía asequible'},
+  8:{color:'#a21942',nombre:'Trabajo decente'},9:{color:'#fd6925',nombre:'Industria e innovación'},
+  11:{color:'#fd9d24',nombre:'Ciudades sostenibles'},12:{color:'#bf8b2e',nombre:'Producción responsable'},
+  13:{color:'#3f7e44',nombre:'Acción por el clima'},14:{color:'#0a97d9',nombre:'Vida submarina'},
+  15:{color:'#56c02b',nombre:'Vida de ecosistemas'},17:{color:'#19486a',nombre:'Alianzas'},
+};
+
+// ── COORDENADAS CORREGIDAS ────────────────────────────────────────────────
+// Campus UNRC – Las Higueras, Córdoba
+// Bbox real: N -33.100192, S -33.121997, W -64.306848, E -64.294172
+// Centro: -33.111095, -64.300510
+// Zonas de referencia (calculadas sobre bbox real):
+//   FI           : -33.1089, -64.3018
+//   FCEFQyN      : -33.1078, -64.3005
+//   FCH          : -33.1107, -64.3030
+//   FCE          : -33.1111, -64.2999
+//   FAyV         : -33.1144, -64.2992
+//   CAMDOCEX     : -33.1165, -64.2986
+//   BosqueAut.   : -33.1085, -64.2973
+//   ResidUniv    : -33.1046, -64.2999
+//   Comedor      : -33.1111, -64.3020
+//   HospAnimal   : -33.1159, -64.2967
+//   Rectorado    : -33.1100, -64.3011
+
+const PS=[
+  // ── EN CAMPUS ────────────────────────────────────────────────────────────
+  {id:1, nombre:'Aula verde (FCH)',cat:'educacion',est:'En marcha',fac:'FCH',resp:'Rovere, M. Virginia',ods:[4,13],scope:'campus',lat:-33.1105,lng:-64.3032},
+  {id:2, nombre:'Sistemas micelares para residuos orgánicos del Comedor',cat:'residuos',est:'Por iniciar',fac:'FCEFQyN',resp:'Lépori, Cristian',ods:[12,11],scope:'campus',lat:-33.1113,lng:-64.3022},
+  {id:3, nombre:'Vehículo eléctrico y estaciones de carga solar en el campus',cat:'movilidad',est:'En marcha',fac:'FI',resp:'Oggier, Germán',ods:[7,11],scope:'campus',lat:-33.1092,lng:-64.3020},
+  {id:4, nombre:'Microrredes, energías renovables y electromovilidad (V2X)',cat:'energia',est:'En marcha',fac:'FI',resp:'De Angelo, C. H.',ods:[7,9],scope:'campus',lat:-33.1087,lng:-64.3015},
+  {id:5, nombre:'Eficiencia energética en accionamientos con motores eléctricos',cat:'energia',est:'En marcha',fac:'FI',resp:'De Angelo, C. H.',ods:[7,9],scope:'campus',lat:-33.1094,lng:-64.3010},
+  {id:6, nombre:'Controlador electrónico solar/eólico para bombeo (campus)',cat:'energia',est:'En marcha',fac:'FI',resp:'De Angelo, C. H.',ods:[7,1],scope:'campus',lat:-33.1083,lng:-64.3025},
+  {id:7, nombre:'Epicollect5: relevamiento energético en edificios UNRC',cat:'energia',est:'Finalizado',fac:'FI',resp:'De Angelo, C. H.',ods:[7,9],scope:'campus',lat:-33.1098,lng:-64.3018},
+  {id:8, nombre:'Gestión de residuos plásticos y vidrios – Ecobotellas FAyV',cat:'residuos',est:'Continúa',fac:'FAyV',resp:'Morilla, Gricelda',ods:[12,4],scope:'campus',lat:-33.1148,lng:-64.2994},
+  {id:9, nombre:'Cubiertas verdes: eficiencia como estrategia de ahorro energético',cat:'infraestructura',est:'En marcha',fac:'FAyV',resp:'Estevez, Sergio',ods:[7,11],scope:'campus',lat:-33.1155,lng:-64.2988},
+  {id:10,nombre:'Manejo de cultivos de cobertura con enfoque agroecológico (CAMDOCEX)',cat:'agroecologia',est:'En marcha',fac:'FAyV',resp:'Garetto, Edgar',ods:[2,15],scope:'campus',lat:-33.1168,lng:-64.2983},
+  {id:11,nombre:'Ladrillos con biochar como sumideros pasivos de carbono',cat:'huella',est:'Por iniciar',fac:'FCEFQyN',resp:'Bruno, Mariano',ods:[13,9],scope:'campus',lat:-33.1075,lng:-64.3008},
+  {id:12,nombre:'Síntesis de electrodos de carbón para almacenamiento de energía',cat:'energia',est:'En marcha',fac:'FI',resp:'Coneo Rodríguez, Rusbel',ods:[7,9],scope:'campus',lat:-33.1090,lng:-64.3023},
+  {id:13,nombre:'Catalizadores de biomasa para producción de biocombustibles',cat:'energia',est:'En marcha',fac:'FI',resp:'Marenchino, Renata',ods:[7,12],scope:'campus',lat:-33.1086,lng:-64.3019},
+  {id:14,nombre:'Fotoquímica para degradación de contaminantes acuáticos',cat:'agua',est:'En marcha',fac:'FCEFQyN',resp:'Massad, Walter',ods:[6,12],scope:'campus',lat:-33.1072,lng:-64.3003},
+  {id:15,nombre:'Detección de plaguicidas por electroquimioluminiscencia',cat:'agua',est:'En marcha',fac:'FCEFQyN',resp:'Marzari, Gabriela',ods:[3,12],scope:'campus',lat:-33.1079,lng:-64.3000},
+  {id:16,nombre:'Ficorremediación de efluentes de residencias estudiantiles',cat:'agua',est:'En marcha',fac:'FCEFQyN',resp:'González, Paola',ods:[6,12],scope:'campus',lat:-33.1048,lng:-64.2998},
+  {id:17,nombre:'Programa de EA en la Reserva / Bosque Autóctono El Espinal',cat:'educacion',est:'En marcha',fac:'FCEFQyN',resp:'Oggero, Antonia',ods:[4,15],scope:'campus',lat:-33.1082,lng:-64.2972},
+  {id:18,nombre:'Movilidad Universitaria Consciente: reducción de emisiones en campus',cat:'movilidad',est:'Por iniciar',fac:'FCE',resp:'Tello, Diego',ods:[11,13],scope:'campus',lat:-33.1115,lng:-64.2997},
+  {id:19,nombre:'Relevamiento exploratorio de residuos sólidos en la UNRC',cat:'residuos',est:'En marcha',fac:'FCH',resp:'Galimberti, Silvina',ods:[12,11],scope:'campus',lat:-33.1110,lng:-64.3035},
+  {id:20,nombre:'Pila x Pila: recolección y reciclaje de pilas y baterías',cat:'residuos',est:'En marcha',fac:'FI',resp:'Cortés, Sofía',ods:[12,3],scope:'campus',lat:-33.1095,lng:-64.3014},
+  {id:21,nombre:'Parque de interpretación paisajístico-ambiental (CAMDOCEX)',cat:'infraestructura',est:'Por iniciar',fac:'FAyV',resp:'Barbero, Vanesa',ods:[11,15],scope:'campus',lat:-33.1176,lng:-64.2978},
+  {id:22,nombre:'Prototipo de vehículo de carga eléctrico con rango extendido',cat:'movilidad',est:'En marcha',fac:'FI',resp:'De Angelo, C. H.',ods:[7,11],scope:'campus',lat:-33.1088,lng:-64.3022},
+  // ── MÁS ALLÁ DEL CAMPUS ─────────────────────────────────────────────────
+  // (agrupados en área NE del campus como punto de referencia institucional)
+  {id:23,nombre:'Proyecto Yaguareté (Biodiversidad – CONICET / CeIBA)',cat:'biodiversidad',est:'En marcha',fac:'FCEFQyN',resp:'De Angelo, Carlos',ods:[15,4],scope:'externo',lat:-33.1068,lng:-64.2996},
+  {id:24,nombre:'Materiales sustentables para almacenamiento de energía',cat:'energia',est:'En marcha',fac:'FCEFQyN',resp:'Fungo, Fernando',ods:[7,13],scope:'externo',lat:-33.1065,lng:-64.3002},
+  {id:25,nombre:'Inventario de agroquímicos en matrices ambientales (4 provincias)',cat:'agua',est:'Finalizado',fac:'FCEFQyN',resp:'Fungo, Fernando',ods:[6,15],scope:'externo',lat:-33.1062,lng:-64.3007},
+  {id:26,nombre:'Stock de carbono del suelo en sistemas productivos (SO Córdoba)',cat:'huella',est:'En marcha',fac:'FAyV',resp:'Bongiovanni, Marcos',ods:[13,15],scope:'externo',lat:-33.1158,lng:-64.2982},
+  {id:27,nombre:'Monitoreo satelital de calidad del agua en embalses de Córdoba',cat:'agua',est:'En marcha',fac:'FCEFQyN',resp:'Bonansea, Matías',ods:[6,14],scope:'externo',lat:-33.1060,lng:-64.2994},
+  {id:28,nombre:'Soluciones basadas en naturaleza: control biológico de malezas',cat:'infraestructura',est:'En marcha',fac:'FCEFQyN',resp:'Priotto, José',ods:[15,2],scope:'externo',lat:-33.1063,lng:-64.3000},
+  {id:29,nombre:'Calidad del agua y sedimentación en presa Achiras',cat:'agua',est:'Por iniciar',fac:'FCEFQyN',resp:'Andreazzini, M. Jimena',ods:[6,11],scope:'externo',lat:-33.1066,lng:-64.2990},
+  {id:30,nombre:'Indicadores biológicos de salud del suelo (agroecología)',cat:'agroecologia',est:'En marcha',fac:'FCEFQyN',resp:'Bedano, J. C.',ods:[15,2],scope:'externo',lat:-33.1161,lng:-64.2977},
+  {id:31,nombre:'Corredores de paisaje: restauración de servicios ecosistémicos',cat:'biodiversidad',est:'En marcha',fac:'FCEFQyN',resp:'Bedano J.C. & Natale E.',ods:[15,13],scope:'externo',lat:-33.1078,lng:-64.2968},
+  {id:32,nombre:'Avistaje de libélulas: conservación y ecoturismo regional',cat:'educacion',est:'Finalizado',fac:'FCEFQyN',resp:'Marquez, Javier',ods:[14,15],scope:'externo',lat:-33.1074,lng:-64.2963},
+  {id:33,nombre:'Plan de gestión Reserva Corredor Chocancharava',cat:'biodiversidad',est:'En marcha',fac:'FCEFQyN',resp:'Natale, Evangelina',ods:[15,11],scope:'externo',lat:-33.1071,lng:-64.2975},
+  {id:34,nombre:'Restauración de conectividad en cuencas hídricas del sur de Córdoba',cat:'biodiversidad',est:'En marcha',fac:'ICBIA-CONICET',resp:'Natale, Evangelina',ods:[15,13],scope:'externo',lat:-33.1075,lng:-64.2970},
+  {id:35,nombre:'Fragmentación del paisaje sobre biodiversidad del Espinal',cat:'biodiversidad',est:'En marcha',fac:'FCEFQyN',resp:'Flores, Florencia',ods:[15,11],scope:'externo',lat:-33.1069,lng:-64.2966},
+  {id:36,nombre:'Biodiversidad y carbono en ensayos de restauración agroecológica',cat:'huella',est:'En marcha',fac:'FAyV',resp:'Rosa, María José',ods:[13,15],scope:'externo',lat:-33.1164,lng:-64.2974},
+  {id:37,nombre:'Biofilm fluvial como indicador de ecosistemas acuáticos',cat:'agua',est:'En marcha',fac:'FCEFQyN',resp:'Cibils, Luciana',ods:[6,15],scope:'externo',lat:-33.1072,lng:-64.2960},
+  {id:38,nombre:'Geomorfología, sedimentología y biodiversidad del río Cuarto',cat:'biodiversidad',est:'En marcha',fac:'FCEFQyN',resp:'Doffo, Nelso',ods:[6,15],scope:'externo',lat:-33.1076,lng:-64.2956},
+  {id:39,nombre:'Ecobotellas – Golden Peanut (empresa Alejandro Roca)',cat:'residuos',est:'En marcha',fac:'FI',resp:'Miranda, Lucía',ods:[12,11],scope:'externo',lat:-33.1096,lng:-64.3012},
+  {id:40,nombre:'Relevamiento del sector acopiador de residuos del Gran Río Cuarto',cat:'residuos',est:'Finalizado',fac:'FCH',resp:'Kenbel, Claudia',ods:[12,11],scope:'externo',lat:-33.1108,lng:-64.3038},
+  {id:41,nombre:'Capital intelectual e innovación en empresas de triple impacto',cat:'educacion',est:'En marcha',fac:'FCE',resp:'Bersía, Paola',ods:[8,12],scope:'externo',lat:-33.1118,lng:-64.2993},
+  {id:42,nombre:'Agroecología y soberanía alimentaria (Figura Fondo)',cat:'educacion',est:'Finalizado',fac:'FCH',resp:'Forlani, Nicolás',ods:[2,4],scope:'externo',lat:-33.1112,lng:-64.3040},
+];
+
+// ── ESTADO ────────────────────────────────────────────────────────────────
+let fCat='todos',fEst='todos',fScope='todos',busq='',activeId=null;
+const markers={};
+
+function estLabel(e){
+  if(!e) return 'En marcha';
+  const l=e.toLowerCase();
+  if(l.includes('finaliz')) return 'Finalizado';
+  if(l.includes('iniciar')) return 'Por iniciar';
+  if(l.includes('cont')) return 'Continúa';
+  return 'En marcha';
+}
+function estCls(e){const l=estLabel(e);return l==='Finalizado'?'e-fin':l==='Por iniciar'?'e-ini':l==='Continúa'?'e-cont':'e-marcha';}
+
+function filtrados(){
+  const q=busq.toLowerCase();
+  return PS.filter(p=>{
+    const cOk=fCat==='todos'||p.cat===fCat;
+    const eOk=fEst==='todos'||(fEst==='en-marcha'&&estLabel(p.est)==='En marcha')||(fEst==='finalizado'&&estLabel(p.est)==='Finalizado')||(fEst==='por-iniciar'&&estLabel(p.est)==='Por iniciar');
+    const sOk=fScope==='todos'||p.scope===fScope;
+    const bOk=!q||p.nombre.toLowerCase().includes(q)||p.resp.toLowerCase().includes(q)||p.fac.toLowerCase().includes(q);
+    return cOk&&eOk&&sOk&&bOk;
+  });
+}
+
+// ── LISTA ────────────────────────────────────────────────────────────────
+function renderLista(){
+  const ps=filtrados();
+  document.getElementById('proy-count').textContent=ps.length===PS.length?`${ps.length} proyectos`:`${ps.length} de ${PS.length}`;
+  document.getElementById('lista').innerHTML=ps.map(p=>{
+    const c=CAT[p.cat]||CAT.educacion;
+    return `<div class="proy-item${activeId===p.id?' on':''}" data-id="${p.id}" onclick="selectP(${p.id})">
+      <div class="pi-top"><div class="pi-dot" style="background:${c.color}"></div><div class="pi-nombre">${p.nombre}</div></div>
+      <div class="pi-meta"><span class="pi-fac">${p.fac}</span><span class="pi-est ${estCls(p.est)}">${estLabel(p.est)}</span>${p.scope==='externo'?'<span class="pi-scope">🌍 fuera campus</span>':''}</div>
+    </div>`;
+  }).join('');
+  const ids=new Set(ps.map(p=>p.id));
+  PS.forEach(p=>{
+    if(!markers[p.id]) return;
+    if(ids.has(p.id)){if(!map.hasLayer(markers[p.id]))markers[p.id].addTo(map);}
+    else{if(map.hasLayer(markers[p.id]))map.removeLayer(markers[p.id]);}
+  });
+}
+
+// ── MAPA ─────────────────────────────────────────────────────────────────
+const map=L.map('map',{center:[-33.1111,-64.3005],zoom:16});
+const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{attribution:'Tiles © Esri — i.esri.com/legal/copyright',maxZoom:20});
+const osm=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:20});
+sat.addTo(map);
+L.control.layers({'🛰️ Satélite':sat,'🗺️ Mapa':osm},{},{position:'topright'}).addTo(map);
+
+// Rectángulo del campus
+L.rectangle([[-33.100192,-64.306848],[-33.121997,-64.294172]],{
+  color:'#3a7d44',weight:2,fillColor:'#3a7d44',fillOpacity:0.06,dashArray:'6 4'
+}).addTo(map);
+
+function makeIcon(color, active, icon){
+  const S = active ? 42 : 32;
+  const bw = active ? 4 : 3;
+  const fs = active ? 18 : 14;
+  const glow = active ? `box-shadow:0 0 0 3px rgba(255,255,255,.55),0 4px 12px rgba(0,0,0,.35)` : `box-shadow:0 2px 7px rgba(0,0,0,.28)`;
+  const html = `<div style="width:${S}px;height:${S}px;background:white;border:${bw}px solid ${color};border-radius:50%;display:flex;align-items:center;justify-content:center;${glow};font-size:${fs}px;line-height:1;font-family:Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">${icon}</div>`;
+  return L.divIcon({
+    html,
+    className: '',
+    iconSize:   [S, S],
+    iconAnchor: [S/2, S/2],
+    popupAnchor:[0, -(S/2 + 6)]
+  });
+}
+
+function popupHTML(p){
+  const c=CAT[p.cat]||CAT.educacion;
+  return `<div class="popup-inner">
+    <div class="popup-cat" style="color:${c.color}">${c.icon} ${c.label}</div>
+    <div class="popup-nombre">${p.nombre}</div>
+    <div class="popup-resp">👤 ${p.resp}</div>
+    <div class="popup-fac">${p.fac}</div>
+    <div class="popup-footer">
+      <span class="popup-est ${estCls(p.est)}">${estLabel(p.est)}</span>
+      ${p.scope==='externo'?'<span class="popup-scope">🌍 fuera del campus</span>':''}
+    </div>
+  </div>`;
+}
+
+PS.forEach(p=>{
+  const c=CAT[p.cat]||CAT.educacion;
+  const m=L.marker([p.lat,p.lng],{icon:makeIcon(c.color,false,c.icon)}).bindPopup(popupHTML(p),{maxWidth:250}).addTo(map);
+  m.on('click',()=>selectP(p.id));
+  markers[p.id]=m;
+});
+
+function selectP(id){
+  if(activeId===id){
+    const prev=PS.find(p=>p.id===activeId);
+    if(prev){const c=CAT[prev.cat]||CAT.educacion;markers[prev.id]?.setIcon(makeIcon(c.color,false,c.icon));markers[prev.id]?.closePopup();}
+    activeId=null;
+  } else {
+    if(activeId!=null){const prev=PS.find(p=>p.id===activeId);if(prev){const c=CAT[prev.cat]||CAT.educacion;markers[prev.id]?.setIcon(makeIcon(c.color,false,c.icon));markers[prev.id]?.closePopup();}}
+    activeId=id;
+    const p=PS.find(p=>p.id===id);
+    if(p&&markers[id]){const c=CAT[p.cat]||CAT.educacion;markers[id].setIcon(makeIcon(c.color,true,c.icon));markers[id].openPopup();map.panTo([p.lat,p.lng],{animate:true,duration:0.5});}
+  }
+  renderLista();
+  if(activeId!=null) setTimeout(()=>document.querySelector(`.proy-item[data-id="${activeId}"]`)?.scrollIntoView({behavior:'smooth',block:'nearest'}),60);
+}
+
+// ── FILTROS ───────────────────────────────────────────────────────────────
+document.getElementById('chips-cat').addEventListener('click',e=>{
+  const ch=e.target.closest('.chip');if(!ch)return;
+  fCat=ch.dataset.v;
+  document.querySelectorAll('#chips-cat .chip').forEach(c=>{c.classList.remove('on');c.style.cssText='';});
+  ch.classList.add('on');ch.style.background=fCat==='todos'?'var(--verde)':(CAT[fCat]?.color||'var(--verde)');ch.style.color='#fff';
+  renderLista();
+});
+document.getElementById('chips-est').addEventListener('click',e=>{
+  const ch=e.target.closest('.ce');if(!ch)return;
+  fEst=ch.dataset.v;document.querySelectorAll('.ce').forEach(c=>c.classList.remove('on'));ch.classList.add('on');renderLista();
+});
+document.getElementById('scope-row').addEventListener('click',e=>{
+  const btn=e.target.closest('.scope-btn');if(!btn)return;
+  fScope=btn.dataset.v;document.querySelectorAll('.scope-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderLista();
+});
+document.getElementById('buscador').addEventListener('input',e=>{busq=e.target.value;renderLista();});
+
+// ── TABS ──────────────────────────────────────────────────────────────────
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('on'));
+  document.querySelectorAll('.panel').forEach(x=>x.classList.remove('vis'));
+  t.classList.add('on');document.getElementById(`panel-${t.dataset.p}`).classList.add('vis');
+  if(t.dataset.p==='mapa')setTimeout(()=>map.invalidateSize(),50);
+}));
+
+// ── ODS ───────────────────────────────────────────────────────────────────
+function renderODS(){
+  const m={};PS.forEach(p=>p.ods.forEach(o=>{if(!m[o])m[o]=[];m[o].push(p);}));
+  document.getElementById('ods-grid').innerHTML=Object.entries(m).sort((a,b)=>b[1].length-a[1].length).map(([n,ps])=>{
+    const info=ODS[n]||{color:'#666',nombre:`ODS ${n}`};
+    return `<div class="ods-card">
+      <div class="ods-head"><div class="ods-badge" style="background:${info.color}">${n}</div><div class="ods-name">${info.nombre}</div></div>
+      ${ps.slice(0,4).map(p=>`<div class="ods-mini"><div style="width:7px;height:7px;border-radius:50%;background:${CAT[p.cat]?.color||'#666'};flex-shrink:0;margin-top:4px"></div><span>${p.nombre}</span></div>`).join('')}
+      ${ps.length>4?`<div style="font-size:10.5px;color:var(--gris-m);padding:3px 7px">+${ps.length-4} más</div>`:''}
+      <span class="ods-cnt">${ps.length} proyecto${ps.length>1?'s':''}</span></div>`;
+  }).join('');
+}
+
+// ── RESUMEN ───────────────────────────────────────────────────────────────
+function renderRes(){
+  const cc={},fc={},ec={},oc={};
+  PS.forEach(p=>{cc[p.cat]=(cc[p.cat]||0)+1;fc[p.fac]=(fc[p.fac]||0)+1;const l=estLabel(p.est);ec[l]=(ec[l]||0)+1;p.ods.forEach(o=>{oc[o]=(oc[o]||0)+1;});});
+  const mC=Math.max(...Object.values(cc)),mE=Math.max(...Object.values(ec)),mO=Math.max(...Object.values(oc));
+  document.getElementById('res-grid').innerHTML=`
+    <div class="res-card"><div class="res-tit">Por categoría</div>
+      ${Object.entries(cc).sort((a,b)=>b[1]-a[1]).map(([k,n])=>{const c=CAT[k]||CAT.educacion;return `<div class="bar-row"><div class="bar-lbl">${c.icon} ${c.label}</div><div class="bar-track"><div class="bar-fill" style="width:${(n/mC)*100}%;background:${c.color}"></div></div><div class="bar-cnt">${n}</div></div>`;}).join('')}
+    </div>
+    <div class="res-card"><div class="res-tit">Estado de avance</div>
+      ${Object.entries(ec).map(([k,n])=>{const col=k==='En marcha'?'#3a7d44':k==='Finalizado'?'#1a4a8b':k==='Por iniciar'?'#856404':'#6a3a8b';return `<div class="bar-row"><div class="bar-lbl">${k}</div><div class="bar-track"><div class="bar-fill" style="width:${(n/mE)*100}%;background:${col}"></div></div><div class="bar-cnt">${n}</div></div>`;}).join('')}
+      <div style="margin-top:18px"><div class="res-tit" style="border:none;padding:0;margin-bottom:10px;font-size:12px">ODS más cubiertos</div>
+      ${Object.entries(oc).sort((a,b)=>b[1]-a[1]).slice(0,7).map(([o,n])=>{const info=ODS[o]||{color:'#666',nombre:`ODS ${o}`};return `<div class="bar-row"><div class="bar-lbl"><span style="background:${info.color};color:#fff;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:700;margin-right:4px">${o}</span>${info.nombre.split(' ').slice(0,2).join(' ')}</div><div class="bar-track"><div class="bar-fill" style="width:${(n/mO)*100}%;background:${info.color}"></div></div><div class="bar-cnt">${n}</div></div>`;}).join('')}</div>
+    </div>
+    <div class="res-card res-full"><div class="res-tit">Por unidad académica</div>
+      <div class="fac-grid">${Object.entries(fc).sort((a,b)=>b[1]-a[1]).map(([f,n])=>`<div class="fac-item"><div class="fac-n">${f}</div><div class="fac-c">${n}</div></div>`).join('')}</div>
+    </div>`;
+}
+
+renderLista();renderODS();renderRes();
+</script>
+</body>
+</html>
